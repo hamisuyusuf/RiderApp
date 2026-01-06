@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../services/api_exception.dart';
 import 'home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -33,33 +34,35 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    bool success;
 
-    if (_isLogin) {
-      success = await authProvider.login(
-        _emailController.text.trim(),
-        _passwordController.text,
-      );
-    } else {
-      success = await authProvider.register(
-        _nameController.text.trim(),
-        _emailController.text.trim(),
-        _phoneController.text.trim(),
-        _passwordController.text,
-      );
-    }
-
-    if (success && mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-      );
-    } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_isLogin ? 'Login failed' : 'Registration failed'),
-          backgroundColor: Colors.red,
-        ),
-      );
+    try {
+      if (_isLogin) {
+        await authProvider.login(
+          _emailController.text.trim(),
+          _passwordController.text,
+        );
+      } else {
+        await authProvider.register(
+          _nameController.text.trim(),
+          _emailController.text.trim(),
+          _phoneController.text.trim(),
+          _passwordController.text,
+        );
+      }
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const HomeScreen()),
+        );
+      }
+    } on ApiException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.message),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 

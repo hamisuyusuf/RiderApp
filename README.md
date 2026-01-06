@@ -1,17 +1,40 @@
-# rider_app_flutter
+# RiderApp
 
-A new Flutter project.
+A Flutter-based ride-sharing application that connects drivers and passengers.
+
+## Features
+
+*   User authentication (Login and Registration)
+*   Real-time location tracking
+*   Request a ride
+*   View ride history
+*   Cancel a ride
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+To get started with this project, you will need to have Flutter installed on your machine.
 
-A few resources to get you started if this is your first Flutter project:
+1.  **Clone the repository:**
+    ```
+    git clone https://github.com/hamisuyusuf/RiderApp.git
+    ```
+2.  **Install dependencies:**
+    ```
+    flutter pub get
+    ```
+3.  **Run the app:**
+    ```
+    flutter run
+    ```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Project Structure
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-# RiderApp
+The project is structured as follows:
+
+*   `lib/`: Contains the main application code.
+    *   `main.dart`: The entry point of the application.
+    *   `screens/`: Contains the UI screens of the application.
+    *   `widgets/`: Contains reusable UI components.
+    *   `models/`: Contains the data models of the application.
+    *   `providers/`: Contains the state management providers.
+    *   `services/`: Contains the services that interact with APIs.

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user.dart';
 import '../services/api_service.dart';
+import '../services/api_exception.dart';
 
 class AuthProvider with ChangeNotifier {
   User? _user;
@@ -12,42 +13,36 @@ class AuthProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isAuthenticated => _user != null;
 
-  Future<bool> login(String email, String password) async {
+  Future<void> login(String email, String password) async {
     _isLoading = true;
     notifyListeners();
 
-    final user = await _apiService.login(email, password);
-    
-    if (user != null) {
+    try {
+      final user = await _apiService.login(email, password);
       _user = user;
       await _saveUserToPrefs(user);
+    } on ApiException {
+      rethrow;
+    } finally {
       _isLoading = false;
       notifyListeners();
-      return true;
     }
-
-    _isLoading = false;
-    notifyListeners();
-    return false;
   }
 
-  Future<bool> register(String name, String email, String phone, String password) async {
+  Future<void> register(String name, String email, String phone, String password) async {
     _isLoading = true;
     notifyListeners();
 
-    final user = await _apiService.register(name, email, phone, password);
-    
-    if (user != null) {
+    try {
+      final user = await _apiService.register(name, email, phone, password);
       _user = user;
       await _saveUserToPrefs(user);
+    } on ApiException {
+      rethrow;
+    } finally {
       _isLoading = false;
       notifyListeners();
-      return true;
     }
-
-    _isLoading = false;
-    notifyListeners();
-    return false;
   }
 
   Future<void> logout() async {

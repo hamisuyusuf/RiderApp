@@ -2,13 +2,14 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/user.dart';
 import '../models/ride.dart';
+import 'api_exception.dart';
 
 class ApiService {
   // Change this to your deployed Vercel URL after deployment
   static const String baseUrl = 'http://localhost:3000/api';
   
   // User Authentication
-  Future<User?> login(String email, String password) async {
+  Future<User> login(String email, String password) async {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/auth/login'),
@@ -19,15 +20,16 @@ class ApiService {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         return User.fromJson(data['user']);
+      } else {
+        final data = jsonDecode(response.body);
+        throw ApiException(data['message'] ?? 'Login failed');
       }
-      return null;
     } catch (e) {
-      print('Login error: $e');
-      return null;
+      throw ApiException('An error occurred during login: $e');
     }
   }
 
-  Future<User?> register(String name, String email, String phone, String password) async {
+  Future<User> register(String name, String email, String phone, String password) async {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/auth/register'),
@@ -43,16 +45,17 @@ class ApiService {
       if (response.statusCode == 201) {
         final data = jsonDecode(response.body);
         return User.fromJson(data['user']);
+      } else {
+        final data = jsonDecode(response.body);
+        throw ApiException(data['message'] ?? 'Registration failed');
       }
-      return null;
     } catch (e) {
-      print('Register error: $e');
-      return null;
+      throw ApiException('An error occurred during registration: $e');
     }
   }
 
   // Ride Management
-  Future<Ride?> createRide({
+  Future<Ride> createRide({
     required String userId,
     required String pickupLocation,
     required String dropoffLocation,
@@ -79,15 +82,16 @@ class ApiService {
       if (response.statusCode == 201) {
         final data = jsonDecode(response.body);
         return Ride.fromJson(data['ride']);
+      } else {
+        final data = jsonDecode(response.body);
+        throw ApiException(data['message'] ?? 'Failed to create ride');
       }
-      return null;
     } catch (e) {
-      print('Create ride error: $e');
-      return null;
+      throw ApiException('An error occurred while creating the ride: $e');
     }
   }
 
-  Future<Ride?> getRide(String rideId) async {
+  Future<Ride> getRide(String rideId) async {
     try {
       final response = await http.get(
         Uri.parse('$baseUrl/rides/$rideId'),
@@ -97,11 +101,12 @@ class ApiService {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         return Ride.fromJson(data['ride']);
+      } else {
+        final data = jsonDecode(response.body);
+        throw ApiException(data['message'] ?? 'Failed to get ride');
       }
-      return null;
     } catch (e) {
-      print('Get ride error: $e');
-      return null;
+      throw ApiException('An error occurred while getting the ride: $e');
     }
   }
 
@@ -116,25 +121,28 @@ class ApiService {
         final data = jsonDecode(response.body);
         final List<dynamic> ridesJson = data['rides'];
         return ridesJson.map((json) => Ride.fromJson(json)).toList();
+      } else {
+        final data = jsonDecode(response.body);
+        throw ApiException(data['message'] ?? 'Failed to get user rides');
       }
-      return [];
     } catch (e) {
-      print('Get user rides error: $e');
-      return [];
+      throw ApiException('An error occurred while getting user rides: $e');
     }
   }
 
-  Future<bool> cancelRide(String rideId) async {
+  Future<void> cancelRide(String rideId) async {
     try {
       final response = await http.put(
         Uri.parse('$baseUrl/rides/$rideId/cancel'),
         headers: {'Content-Type': 'application/json'},
       );
 
-      return response.statusCode == 200;
+      if (response.statusCode != 200) {
+        final data = jsonDecode(response.body);
+        throw ApiException(data['message'] ?? 'Failed to cancel ride');
+      }
     } catch (e) {
-      print('Cancel ride error: $e');
-      return false;
+      throw ApiException('An error occurred while canceling the ride: $e');
     }
   }
 }
